@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Put,
-  Delete,
   Body,
   Param,
   Query,
@@ -12,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { CourseService } from './course.service';
+import { CourseQueryService } from './course-query.service';
 import { CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
@@ -19,7 +19,10 @@ import { RolesGuard } from '../auth/roles.guard';
 
 @Controller('courses')
 export class CourseController {
-  constructor(private courseService: CourseService) {}
+  constructor(
+    private courseService: CourseService,
+    private courseQueryService: CourseQueryService,
+  ) {}
 
   @Get()
   async findAllPublished(
@@ -34,7 +37,7 @@ export class CourseController {
       sortBy?: string;
     },
   ) {
-    return this.courseService.findAllPublished({
+    return this.courseQueryService.findAllPublished({
       ...filters,
       page: filters.page ? parseInt(filters.page) : 1,
       limit: filters.limit ? parseInt(filters.limit) : 12,
@@ -43,29 +46,29 @@ export class CourseController {
 
   @Get('featured')
   async getFeatured() {
-    return this.courseService.getFeatured();
+    return this.courseQueryService.getFeatured();
   }
 
   @Get('popular')
   async getPopular(@Query('limit') limit?: string) {
-    return this.courseService.getPopular(limit ? parseInt(limit) : 8);
+    return this.courseQueryService.getPopular(limit ? parseInt(limit) : 8);
   }
 
   @Get('latest')
   async getLatest(@Query('limit') limit?: string) {
-    return this.courseService.getLatest(limit ? parseInt(limit) : 8);
+    return this.courseQueryService.getLatest(limit ? parseInt(limit) : 8);
   }
 
   @Get('my')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.INSTRUCTOR, Role.ADMIN)
   async findMyCourses(@Request() req) {
-    return this.courseService.findMyCourses(req.user.id);
+    return this.courseQueryService.findMyCourses(req.user.id);
   }
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    return this.courseService.findOne(id);
+    return this.courseQueryService.findOne(id);
   }
 
   @Post()
