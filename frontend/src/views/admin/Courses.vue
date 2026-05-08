@@ -99,7 +99,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { get, put, del } from '@/utils/request'
+import { getAdminCourses, approveCourse, rejectCourse, adminUnpublishCourse, republishCourse, adminDeleteCourse } from '@/api/course'
 import type { Course } from '@/types'
 
 const loading = ref(false)
@@ -150,7 +150,7 @@ async function fetchCourses() {
   loading.value = true
   try {
     const params = filterStatus.value ? { status: filterStatus.value } : {}
-    const data = await get<Course[]>('/admin/courses', { params })
+    const data = await getAdminCourses(params)
     courses.value = data
   } catch (error) {
     console.error('Failed to fetch courses:', error)
@@ -218,7 +218,7 @@ async function approveCourse(course: Course) {
     await ElMessageBox.confirm('确定要通过此课程的审核吗？', '提示', {
       type: 'warning',
     })
-    await put(`/admin/courses/${course.id}/approve`)
+    await approveCourse(course.id)
     course.status = 'PUBLISHED'
     ElMessage.success('审核通过，课程已上架')
   } catch (error: any) {
@@ -236,7 +236,7 @@ async function rejectCourse(course: Course) {
       inputPattern: /\S+/,
       inputErrorMessage: '请输入拒绝原因',
     })
-    await put(`/admin/courses/${course.id}/reject`, { reason: reason.value })
+    await rejectCourse(course.id, reason.value)
     course.status = 'DRAFT'
     ElMessage.success('已拒绝')
   } catch (error: any) {
@@ -251,7 +251,7 @@ async function unpublishCourse(course: Course) {
     await ElMessageBox.confirm('确定要下架此课程吗？', '提示', {
       type: 'warning',
     })
-    await put(`/admin/courses/${course.id}/unpublish`)
+    await adminUnpublishCourse(course.id)
     course.status = 'ARCHIVED'
     ElMessage.success('下架成功')
   } catch (error: any) {
@@ -266,7 +266,7 @@ async function republishCourse(course: Course) {
     await ElMessageBox.confirm('确定要重新上架此课程吗？', '提示', {
       type: 'warning',
     })
-    await put(`/admin/courses/${course.id}/republish`)
+    await republishCourse(course.id)
     course.status = 'PUBLISHED'
     ElMessage.success('上架成功')
   } catch (error: any) {
@@ -281,7 +281,7 @@ async function deleteCourse(course: Course) {
     await ElMessageBox.confirm('确定要删除此课程吗？此操作不可恢复！', '警告', {
       type: 'error',
     })
-    await del(`/admin/courses/${course.id}`)
+    await adminDeleteCourse(course.id)
     const index = courses.value.findIndex(c => c.id === course.id)
     if (index > -1) courses.value.splice(index, 1)
     ElMessage.success('删除成功')

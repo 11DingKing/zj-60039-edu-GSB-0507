@@ -5,7 +5,11 @@
         <div class="sidebar-header">
           <h3 class="course-title">{{ course?.title }}</h3>
           <div class="progress-info" v-if="enrollment">
-            <el-progress :percentage="enrollment.progress" :stroke-width="8" :color="progressColor" />
+            <el-progress
+              :percentage="enrollment.progress"
+              :stroke-width="8"
+              :color="progressColor"
+            />
             <span>{{ enrollment.progress }}% 已完成</span>
           </div>
         </div>
@@ -16,44 +20,68 @@
             :key="chapter.id"
             class="chapter-item"
           >
-            <div
-              class="chapter-header"
-              @click="toggleChapter(chapter.id)"
-            >
-              <el-icon :class="{ rotated: expandedChapters.includes(chapter.id) }">
+            <div class="chapter-header" @click="toggleChapter(chapter.id)">
+              <el-icon
+                :class="{ rotated: expandedChapters.includes(chapter.id) }"
+              >
                 <ArrowRight />
               </el-icon>
-              <span class="chapter-name">第{{ chapterIndex + 1 }}章 {{ chapter.title }}</span>
-              <span class="chapter-progress" v-if="chapter.progress !== undefined">
+              <span class="chapter-name"
+                >第{{ chapterIndex + 1 }}章 {{ chapter.title }}</span
+              >
+              <span
+                class="chapter-progress"
+                v-if="chapter.progress !== undefined"
+              >
                 {{ chapter.progress }}%
               </span>
             </div>
 
             <transition name="expand">
-              <div v-show="expandedChapters.includes(chapter.id)" class="lessons">
+              <div
+                v-show="expandedChapters.includes(chapter.id)"
+                class="lessons"
+              >
                 <div
                   v-for="lesson in chapter.lessons"
                   :key="lesson.id"
                   class="lesson-item"
-                  :class="{ active: currentLesson?.id === lesson.id, completed: lesson.completed }"
+                  :class="{
+                    active: currentLesson?.id === lesson.id,
+                    completed: lesson.completed,
+                  }"
                   @click="selectLesson(lesson)"
                 >
                   <div class="lesson-icon">
-                    <el-icon v-if="lesson.completed" class="completed-icon"><CircleCheckFilled /></el-icon>
-                    <el-icon v-else-if="lesson.type === 'VIDEO'"><VideoCamera /></el-icon>
-                    <el-icon v-else-if="lesson.type === 'DOCUMENT'"><Document /></el-icon>
+                    <el-icon v-if="lesson.completed" class="completed-icon"
+                      ><CircleCheckFilled
+                    /></el-icon>
+                    <el-icon v-else-if="lesson.type === 'VIDEO'"
+                      ><VideoCamera
+                    /></el-icon>
+                    <el-icon v-else-if="lesson.type === 'DOCUMENT'"
+                      ><Document
+                    /></el-icon>
                     <el-icon v-else><QuestionFilled /></el-icon>
                   </div>
                   <div class="lesson-info">
                     <span class="lesson-title">{{ lesson.title }}</span>
                     <span class="lesson-meta">
                       {{ lessonTypeText(lesson.type) }}
-                      <template v-if="lesson.duration"> · {{ formatDuration(lesson.duration) }}</template>
+                      <template v-if="lesson.duration">
+                        · {{ formatDuration(lesson.duration) }}</template
+                      >
                     </span>
                   </div>
                   <div class="lesson-right">
-                    <el-tag v-if="lesson.isFree" type="success" size="small">免费</el-tag>
-                    <el-tag v-else-if="lesson.score !== undefined" type="primary" size="small">
+                    <el-tag v-if="lesson.isFree" type="success" size="small"
+                      >免费</el-tag
+                    >
+                    <el-tag
+                      v-else-if="lesson.score !== undefined"
+                      type="primary"
+                      size="small"
+                    >
                       {{ lesson.score }}分
                     </el-tag>
                   </div>
@@ -97,7 +125,10 @@
             </template>
 
             <template v-else-if="currentLesson.type === 'DOCUMENT'">
-              <div class="document-content" v-html="currentLesson.documentContent">
+              <div
+                class="document-content"
+                v-html="currentLesson.documentContent"
+              >
                 <p v-if="!currentLesson.documentContent">文档内容加载中...</p>
               </div>
             </template>
@@ -105,15 +136,21 @@
             <template v-else-if="currentLesson.type === 'QUIZ'">
               <div class="quiz-content">
                 <div v-if="quizCompleted" class="quiz-result">
-                  <el-icon :size="80" class="result-icon" :class="quizPassed ? 'success' : 'error'">
+                  <el-icon
+                    :size="80"
+                    class="result-icon"
+                    :class="quizPassed ? 'success' : 'error'"
+                  >
                     <CircleCheckFilled v-if="quizPassed" />
                     <CircleCloseFilled v-else />
                   </el-icon>
                   <h3 :class="{ success: quizPassed, error: !quizPassed }">
-                    {{ quizPassed ? '恭喜通过！' : '未通过，请重试' }}
+                    {{ quizPassed ? "恭喜通过！" : "未通过，请重试" }}
                   </h3>
                   <p>得分：{{ quizScore }} / {{ quizQuestions.length }}</p>
-                  <el-button type="primary" @click="resetQuiz">重新测验</el-button>
+                  <el-button type="primary" @click="resetQuiz"
+                    >重新测验</el-button
+                  >
                 </div>
 
                 <div v-else class="quiz-questions">
@@ -124,7 +161,9 @@
                   >
                     <div class="question-header">
                       <span class="question-number">第{{ qIndex + 1 }}题</span>
-                      <span v-if="quizAnswers[question.id]" class="answered-tag">已作答</span>
+                      <span v-if="quizAnswers[question.id]" class="answered-tag"
+                        >已作答</span
+                      >
                     </div>
                     <p class="question-text">{{ question.question }}</p>
                     <div class="options">
@@ -132,7 +171,9 @@
                         v-for="(option, oIndex) in optionsList(question)"
                         :key="oIndex"
                         class="option-item"
-                        :class="{ selected: quizAnswers[question.id] === option.key }"
+                        :class="{
+                          selected: quizAnswers[question.id] === option.key,
+                        }"
                         @click="selectAnswer(question.id, option.key)"
                       >
                         <span class="option-label">{{ option.key }}</span>
@@ -187,339 +228,419 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import type { Course, Chapter, Lesson, QuizQuestion, Enrollment, SubmitQuizDto } from '@/types'
-import { get, post } from '@/utils/request'
+import { ref, computed, reactive, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
+import type {
+  Course,
+  Chapter,
+  Lesson,
+  QuizQuestion,
+  Enrollment,
+  SubmitQuizDto,
+} from "@/types";
+import { getCourseDetail, getCourseChapters } from "@/api/course";
+import { get, post } from "@/utils/request";
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-const loading = ref(false)
-const markingComplete = ref(false)
-const submittingQuiz = ref(false)
+const loading = ref(false);
+const markingComplete = ref(false);
+const submittingQuiz = ref(false);
 
-const course = ref<Course | null>(null)
-const chapters = ref<Chapter[]>([])
-const enrollment = ref<Enrollment | null>(null)
-const currentLesson = ref<Lesson | null>(null)
-const quizQuestions = ref<QuizQuestion[]>([])
-const expandedChapters = ref<string[]>([])
+const course = ref<Course | null>(null);
+const chapters = ref<Chapter[]>([]);
+const enrollment = ref<Enrollment | null>(null);
+const currentLesson = ref<Lesson | null>(null);
+const quizQuestions = ref<QuizQuestion[]>([]);
+const expandedChapters = ref<string[]>([]);
 
-const quizAnswers = reactive<Record<string, string>>({})
-const quizCompleted = ref(false)
-const quizPassed = ref(false)
-const quizScore = ref(0)
+const quizAnswers = reactive<Record<string, string>>({});
+const quizCompleted = ref(false);
+const quizPassed = ref(false);
+const quizScore = ref(0);
 
 const progressColor = computed(() => {
-  if (!enrollment.value) return '#409eff'
-  if (enrollment.value.progress >= 100) return '#67c23a'
-  if (enrollment.value.progress >= 50) return '#e6a23c'
-  return '#409eff'
-})
+  if (!enrollment.value) return "#409eff";
+  if (enrollment.value.progress >= 100) return "#67c23a";
+  if (enrollment.value.progress >= 50) return "#e6a23c";
+  return "#409eff";
+});
 
 const canMarkComplete = computed(() => {
-  if (!currentLesson.value) return false
-  if (currentLesson.value.type === 'QUIZ') return false
-  return !currentLesson.value.completed
-})
+  if (!currentLesson.value) return false;
+  if (currentLesson.value.type === "QUIZ") return false;
+  return !currentLesson.value.completed;
+});
 
 const previousLesson = computed(() => {
-  const allLessons = getAllLessons()
-  const currentIndex = allLessons.findIndex((l) => l.id === currentLesson.value?.id)
-  return currentIndex > 0 ? allLessons[currentIndex - 1] : null
-})
+  const allLessons = getAllLessons();
+  const currentIndex = allLessons.findIndex(
+    (l) => l.id === currentLesson.value?.id,
+  );
+  return currentIndex > 0 ? allLessons[currentIndex - 1] : null;
+});
 
 const nextLesson = computed(() => {
-  const allLessons = getAllLessons()
-  const currentIndex = allLessons.findIndex((l) => l.id === currentLesson.value?.id)
-  return currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null
-})
+  const allLessons = getAllLessons();
+  const currentIndex = allLessons.findIndex(
+    (l) => l.id === currentLesson.value?.id,
+  );
+  return currentIndex >= 0 && currentIndex < allLessons.length - 1
+    ? allLessons[currentIndex + 1]
+    : null;
+});
 
 const allAnswered = computed(() => {
-  return quizQuestions.value.every((q) => quizAnswers[q.id])
-})
+  return quizQuestions.value.every((q) => quizAnswers[q.id]);
+});
 
 function getAllLessons(): Lesson[] {
-  const lessons: Lesson[] = []
+  const lessons: Lesson[] = [];
   chapters.value.forEach((chapter) => {
     if (chapter.lessons) {
-      lessons.push(...chapter.lessons)
+      lessons.push(...chapter.lessons);
     }
-  })
-  return lessons
+  });
+  return lessons;
 }
 
 function lessonTypeText(type: string) {
   const map: Record<string, string> = {
-    VIDEO: '视频',
-    DOCUMENT: '文档',
-    QUIZ: '测验',
-  }
-  return map[type] || type
+    VIDEO: "视频",
+    DOCUMENT: "文档",
+    QUIZ: "测验",
+  };
+  return map[type] || type;
 }
 
 function formatDuration(seconds: number) {
-  const mins = Math.floor(seconds / 60)
-  const secs = seconds % 60
-  return `${mins}:${secs.toString().padStart(2, '0')}`
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
 function optionsList(question: QuizQuestion) {
   return [
-    { key: 'A', value: question.optionA },
-    { key: 'B', value: question.optionB },
-    { key: 'C', value: question.optionC },
-    { key: 'D', value: question.optionD },
-  ]
+    { key: "A", value: question.optionA },
+    { key: "B", value: question.optionB },
+    { key: "C", value: question.optionC },
+    { key: "D", value: question.optionD },
+  ];
 }
 
 function toggleChapter(chapterId: string) {
-  const index = expandedChapters.value.indexOf(chapterId)
+  const index = expandedChapters.value.indexOf(chapterId);
   if (index > -1) {
-    expandedChapters.value.splice(index, 1)
+    expandedChapters.value.splice(index, 1);
   } else {
-    expandedChapters.value.push(chapterId)
+    expandedChapters.value.push(chapterId);
   }
 }
 
 function selectLesson(lesson: Lesson) {
-  currentLesson.value = lesson
-  router.push(`/learning/${route.params.courseId}/${lesson.id}`)
+  currentLesson.value = lesson;
+  router.push(`/learning/${route.params.courseId}/${lesson.id}`);
 
-  const chapter = chapters.value.find((ch) => ch.lessons?.some((l) => l.id === lesson.id))
+  const chapter = chapters.value.find((ch) =>
+    ch.lessons?.some((l) => l.id === lesson.id),
+  );
   if (chapter && !expandedChapters.value.includes(chapter.id)) {
-    expandedChapters.value.push(chapter.id)
+    expandedChapters.value.push(chapter.id);
   }
 
-  if (lesson.type === 'QUIZ') {
-    fetchQuizQuestions(lesson.id)
+  if (lesson.type === "QUIZ") {
+    fetchQuizQuestions(lesson.id);
   }
 
-  quizCompleted.value = false
-  Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key])
+  quizCompleted.value = false;
+  Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key]);
 }
 
 async function markComplete() {
-  if (!currentLesson.value) return
-  markingComplete.value = true
+  if (!currentLesson.value) return;
+  markingComplete.value = true;
   try {
-    await post('/progress/complete', { lessonId: currentLesson.value.id, duration: 300 })
-    currentLesson.value.completed = true
-    ElMessage.success('已标记完成')
-    fetchEnrollment()
+    await post("/progress/complete", {
+      lessonId: currentLesson.value.id,
+      duration: 300,
+    });
+    currentLesson.value.completed = true;
+    ElMessage.success("已标记完成");
+    fetchEnrollment();
   } catch (error: any) {
-    ElMessage.error(error.response?.data?.message || '操作失败')
+    ElMessage.error(error.response?.data?.message || "操作失败");
   } finally {
-    markingComplete.value = false
+    markingComplete.value = false;
   }
 }
 
 function selectAnswer(questionId: string, answer: string) {
-  quizAnswers[questionId] = answer
+  quizAnswers[questionId] = answer;
 }
 
 async function fetchQuizQuestions(lessonId: string) {
   try {
-    quizQuestions.value = await get<QuizQuestion[]>(`/quiz/lesson/${lessonId}`)
+    quizQuestions.value = await get<QuizQuestion[]>(`/quiz/lesson/${lessonId}`);
   } catch (error) {
-    console.error('Failed to fetch quiz questions:', error)
+    console.error("Failed to fetch quiz questions:", error);
     quizQuestions.value = [
       {
-        id: 'q1',
-        question: 'Vue3 中推荐使用的 API 是？',
-        optionA: 'Options API',
-        optionB: 'Composition API',
-        optionC: 'Class API',
-        optionD: 'Function API',
-        correctAnswer: 'B',
+        id: "q1",
+        question: "Vue3 中推荐使用的 API 是？",
+        optionA: "Options API",
+        optionB: "Composition API",
+        optionC: "Class API",
+        optionD: "Function API",
+        correctAnswer: "B",
         sortOrder: 1,
-        lessonId: '',
-        createdAt: '',
-        updatedAt: '',
+        lessonId: "",
+        createdAt: "",
+        updatedAt: "",
       },
       {
-        id: 'q2',
-        question: '以下哪个是 Vue3 的响应式 API？',
-        optionA: 'useState',
-        optionB: 'ref',
-        optionC: 'useEffect',
-        optionD: 'useContext',
-        correctAnswer: 'B',
+        id: "q2",
+        question: "以下哪个是 Vue3 的响应式 API？",
+        optionA: "useState",
+        optionB: "ref",
+        optionC: "useEffect",
+        optionD: "useContext",
+        correctAnswer: "B",
         sortOrder: 2,
-        lessonId: '',
-        createdAt: '',
-        updatedAt: '',
+        lessonId: "",
+        createdAt: "",
+        updatedAt: "",
       },
-    ]
+    ];
   }
 }
 
 async function submitQuiz() {
-  submittingQuiz.value = true
+  submittingQuiz.value = true;
   try {
     const answers: SubmitQuizDto = {
-      lessonId: currentLesson.value?.id || '',
-      answers: Object.entries(quizAnswers).map(([questionId, selectedAnswer]) => ({
-        questionId,
-        selectedAnswer,
-      })),
-    }
+      lessonId: currentLesson.value?.id || "",
+      answers: Object.entries(quizAnswers).map(
+        ([questionId, selectedAnswer]) => ({
+          questionId,
+          selectedAnswer,
+        }),
+      ),
+    };
 
-    const result = await post('/quiz/submit', answers)
-    quizScore.value = result.correctCount || 0
-    quizPassed.value = result.passed || quizScore.value === quizQuestions.value.length
-    quizCompleted.value = true
+    const result = await post("/quiz/submit", answers);
+    quizScore.value = result.correctCount || 0;
+    quizPassed.value =
+      result.passed || quizScore.value === quizQuestions.value.length;
+    quizCompleted.value = true;
 
     if (currentLesson.value) {
-      currentLesson.value.completed = quizPassed.value
-      currentLesson.value.score = quizScore.value
+      currentLesson.value.completed = quizPassed.value;
+      currentLesson.value.score = quizScore.value;
     }
 
     if (quizPassed.value) {
-      ElMessage.success('测验通过！')
+      ElMessage.success("测验通过！");
     } else {
-      ElMessage.warning('测验未通过，请重试')
+      ElMessage.warning("测验未通过，请重试");
     }
   } catch (error: any) {
     const correctCount = quizQuestions.value.filter(
-      (q) => quizAnswers[q.id] === q.correctAnswer
-    ).length
-    quizScore.value = correctCount
-    quizPassed.value = correctCount === quizQuestions.value.length
-    quizCompleted.value = true
+      (q) => quizAnswers[q.id] === q.correctAnswer,
+    ).length;
+    quizScore.value = correctCount;
+    quizPassed.value = correctCount === quizQuestions.value.length;
+    quizCompleted.value = true;
 
     if (quizPassed.value) {
-      ElMessage.success('测验通过！')
+      ElMessage.success("测验通过！");
     } else {
-      ElMessage.warning(`测验未通过，正确 ${correctCount}/${quizQuestions.value.length} 题`)
+      ElMessage.warning(
+        `测验未通过，正确 ${correctCount}/${quizQuestions.value.length} 题`,
+      );
     }
   } finally {
-    submittingQuiz.value = false
+    submittingQuiz.value = false;
   }
 }
 
 function resetQuiz() {
-  quizCompleted.value = false
-  quizPassed.value = false
-  quizScore.value = 0
-  Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key])
+  quizCompleted.value = false;
+  quizPassed.value = false;
+  quizScore.value = 0;
+  Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key]);
 }
 
 async function fetchCourse() {
-  loading.value = true
+  loading.value = true;
   try {
-    course.value = await get<Course>(`/courses/${route.params.courseId}`)
-    chapters.value = await get<Chapter[]>(`/courses/${route.params.courseId}/chapters`)
-    
+    course.value = await getCourseDetail(route.params.courseId as string);
+    chapters.value = await getCourseChapters(route.params.courseId as string);
+
     if (chapters.value.length > 0) {
-      expandedChapters.value = [chapters.value[0].id]
+      expandedChapters.value = [chapters.value[0].id];
     }
 
-    const lessonId = route.params.lessonId as string
+    const lessonId = route.params.lessonId as string;
     if (lessonId) {
-      const allLessons = getAllLessons()
-      const lesson = allLessons.find((l) => l.id === lessonId)
+      const allLessons = getAllLessons();
+      const lesson = allLessons.find((l) => l.id === lessonId);
       if (lesson) {
-        currentLesson.value = lesson
-        if (lesson.type === 'QUIZ') {
-          fetchQuizQuestions(lesson.id)
+        currentLesson.value = lesson;
+        if (lesson.type === "QUIZ") {
+          fetchQuizQuestions(lesson.id);
         }
       }
     } else if (chapters.value[0]?.lessons?.[0]) {
-      const firstLesson = chapters.value[0].lessons[0]
-      currentLesson.value = firstLesson
-      router.push(`/learning/${route.params.courseId}/${firstLesson.id}`, { replace: true })
+      const firstLesson = chapters.value[0].lessons[0];
+      currentLesson.value = firstLesson;
+      router.push(`/learning/${route.params.courseId}/${firstLesson.id}`, {
+        replace: true,
+      });
     }
   } catch (error) {
-    console.error('Failed to fetch course:', error)
-    mockData()
+    console.error("Failed to fetch course:", error);
+    mockData();
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 async function fetchEnrollment() {
   try {
-    enrollment.value = await get<Enrollment>(`/enrollments/${route.params.courseId}`)
+    enrollment.value = await get<Enrollment>(
+      `/enrollments/${route.params.courseId}`,
+    );
   } catch (error) {
-    console.error('Failed to fetch enrollment:', error)
+    console.error("Failed to fetch enrollment:", error);
   }
 }
 
 function mockData() {
   course.value = {
-    id: '1',
-    title: 'Vue3 + TypeScript 实战开发',
-    description: '',
-    coverUrl: '',
-    categoryId: '1',
-    difficulty: 'INTERMEDIATE' as any,
+    id: "1",
+    title: "Vue3 + TypeScript 实战开发",
+    description: "",
+    coverUrl: "",
+    categoryId: "1",
+    difficulty: "INTERMEDIATE" as any,
     price: 0,
-    status: 'PUBLISHED' as any,
-    instructorId: '1',
+    status: "PUBLISHED" as any,
+    instructorId: "1",
     studentCount: 1234,
     rating: 4.8,
     reviewCount: 128,
     isFeatured: true,
     sortOrder: 1,
-    createdAt: '',
-    updatedAt: '',
-  }
+    createdAt: "",
+    updatedAt: "",
+  };
 
   chapters.value = [
     {
-      id: 'ch1',
-      title: 'Vue3 基础入门',
+      id: "ch1",
+      title: "Vue3 基础入门",
       sortOrder: 1,
-      courseId: '1',
-      createdAt: '',
-      updatedAt: '',
+      courseId: "1",
+      createdAt: "",
+      updatedAt: "",
       progress: 67,
       lessons: [
-        { id: 'l1', title: 'Vue3 简介与环境搭建', type: 'VIDEO' as any, sortOrder: 1, isFree: true, duration: 1800, chapterId: 'ch1', createdAt: '', updatedAt: '', completed: true },
-        { id: 'l2', title: 'Composition API 基础', type: 'VIDEO' as any, sortOrder: 2, isFree: true, duration: 2400, chapterId: 'ch1', createdAt: '', updatedAt: '', completed: true },
-        { id: 'l3', title: '第一章测验', type: 'QUIZ' as any, sortOrder: 3, isFree: false, duration: 0, chapterId: 'ch1', createdAt: '', updatedAt: '' },
+        {
+          id: "l1",
+          title: "Vue3 简介与环境搭建",
+          type: "VIDEO" as any,
+          sortOrder: 1,
+          isFree: true,
+          duration: 1800,
+          chapterId: "ch1",
+          createdAt: "",
+          updatedAt: "",
+          completed: true,
+        },
+        {
+          id: "l2",
+          title: "Composition API 基础",
+          type: "VIDEO" as any,
+          sortOrder: 2,
+          isFree: true,
+          duration: 2400,
+          chapterId: "ch1",
+          createdAt: "",
+          updatedAt: "",
+          completed: true,
+        },
+        {
+          id: "l3",
+          title: "第一章测验",
+          type: "QUIZ" as any,
+          sortOrder: 3,
+          isFree: false,
+          duration: 0,
+          chapterId: "ch1",
+          createdAt: "",
+          updatedAt: "",
+        },
       ],
     },
     {
-      id: 'ch2',
-      title: '响应式系统',
+      id: "ch2",
+      title: "响应式系统",
       sortOrder: 2,
-      courseId: '1',
-      createdAt: '',
-      updatedAt: '',
+      courseId: "1",
+      createdAt: "",
+      updatedAt: "",
       progress: 0,
       lessons: [
-        { id: 'l4', title: 'ref 与 reactive', type: 'VIDEO' as any, sortOrder: 1, isFree: false, duration: 2000, chapterId: 'ch2', createdAt: '', updatedAt: '' },
-        { id: 'l5', title: '计算属性与监听器', type: 'DOCUMENT' as any, sortOrder: 2, isFree: false, duration: 0, chapterId: 'ch2', createdAt: '', updatedAt: '' },
+        {
+          id: "l4",
+          title: "ref 与 reactive",
+          type: "VIDEO" as any,
+          sortOrder: 1,
+          isFree: false,
+          duration: 2000,
+          chapterId: "ch2",
+          createdAt: "",
+          updatedAt: "",
+        },
+        {
+          id: "l5",
+          title: "计算属性与监听器",
+          type: "DOCUMENT" as any,
+          sortOrder: 2,
+          isFree: false,
+          duration: 0,
+          chapterId: "ch2",
+          createdAt: "",
+          updatedAt: "",
+        },
       ],
     },
-  ]
+  ];
 
   enrollment.value = {
-    id: 'e1',
-    userId: 'u1',
-    courseId: '1',
+    id: "e1",
+    userId: "u1",
+    courseId: "1",
     progress: 40,
-    createdAt: '',
-    updatedAt: '',
-  }
+    createdAt: "",
+    updatedAt: "",
+  };
 
-  const lessonId = route.params.lessonId as string
-  const allLessons = getAllLessons()
+  const lessonId = route.params.lessonId as string;
+  const allLessons = getAllLessons();
   if (lessonId) {
-    const lesson = allLessons.find((l) => l.id === lessonId)
+    const lesson = allLessons.find((l) => l.id === lessonId);
     if (lesson) {
-      currentLesson.value = lesson
+      currentLesson.value = lesson;
     }
   } else if (allLessons.length > 0) {
-    currentLesson.value = allLessons[0]
+    currentLesson.value = allLessons[0];
   }
 
   if (chapters.value.length > 0) {
-    expandedChapters.value = [chapters.value[0].id]
+    expandedChapters.value = [chapters.value[0].id];
   }
 }
 
@@ -527,24 +648,24 @@ watch(
   () => route.params.lessonId,
   (lessonId) => {
     if (lessonId) {
-      const allLessons = getAllLessons()
-      const lesson = allLessons.find((l) => l.id === lessonId)
+      const allLessons = getAllLessons();
+      const lesson = allLessons.find((l) => l.id === lessonId);
       if (lesson) {
-        currentLesson.value = lesson
-        if (lesson.type === 'QUIZ') {
-          fetchQuizQuestions(lesson.id)
+        currentLesson.value = lesson;
+        if (lesson.type === "QUIZ") {
+          fetchQuizQuestions(lesson.id);
         }
-        quizCompleted.value = false
-        Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key])
+        quizCompleted.value = false;
+        Object.keys(quizAnswers).forEach((key) => delete quizAnswers[key]);
       }
     }
-  }
-)
+  },
+);
 
 onMounted(() => {
-  fetchCourse()
-  fetchEnrollment()
-})
+  fetchCourse();
+  fetchEnrollment();
+});
 </script>
 
 <style lang="scss" scoped>

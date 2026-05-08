@@ -2,13 +2,20 @@
   <div class="home">
     <div class="banner-section">
       <el-carousel height="400px" :interval="5000" indicator-position="outside">
-        <el-carousel-item v-for="(slide, index) in featuredCourses.slice(0, 3)" :key="index">
+        <el-carousel-item
+          v-for="(slide, index) in featuredCourses.slice(0, 3)"
+          :key="index"
+        >
           <div class="banner-slide" :style="{ background: slide.bg }">
             <div class="banner-content">
               <div class="banner-text">
                 <h2>{{ slide.title }}</h2>
                 <p>{{ slide.description }}</p>
-                <el-button type="primary" size="large" @click="$router.push(`/courses/${slide.courseId}`)">
+                <el-button
+                  type="primary"
+                  size="large"
+                  @click="$router.push(`/courses/${slide.courseId}`)"
+                >
                   立即学习
                 </el-button>
               </div>
@@ -37,7 +44,11 @@
           </router-link>
         </div>
         <div class="course-grid" v-loading="loading">
-          <CourseCard v-for="course in hotCourses" :key="course.id" :course="course" />
+          <CourseCard
+            v-for="course in hotCourses"
+            :key="course.id"
+            :course="course"
+          />
         </div>
       </section>
 
@@ -52,7 +63,11 @@
           </router-link>
         </div>
         <div class="course-grid" v-loading="loading">
-          <CourseCard v-for="course in newCourses" :key="course.id" :course="course" />
+          <CourseCard
+            v-for="course in newCourses"
+            :key="course.id"
+            :course="course"
+          />
         </div>
       </section>
 
@@ -67,11 +82,18 @@
           </router-link>
         </div>
         <div class="path-grid">
-          <div v-for="path in learningPaths" :key="path.id" class="path-card" @click="$router.push(`/learning-paths/${path.id}`)">
+          <div
+            v-for="path in learningPaths"
+            :key="path.id"
+            class="path-card"
+            @click="$router.push(`/learning-paths/${path.id}`)"
+          >
             <div class="path-cover">
               <el-image :src="path.coverUrl || defaultPathCover" fit="cover" />
               <div class="path-info-overlay">
-                <span class="path-course-count">{{ path.pathCourses?.length || 0 }} 门课程</span>
+                <span class="path-course-count"
+                  >{{ path.pathCourses?.length || 0 }} 门课程</span
+                >
               </div>
             </div>
             <div class="path-content">
@@ -102,7 +124,9 @@
           >
             <div class="category-icon">{{ getCategoryIcon(category) }}</div>
             <h3 class="category-name">{{ category.name }}</h3>
-            <span class="category-count">{{ category._count?.courses || 0 }} 门课程</span>
+            <span class="category-count"
+              >{{ category._count?.courses || 0 }} 门课程</span
+            >
           </div>
         </div>
       </section>
@@ -111,86 +135,172 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, h } from 'vue'
-import { ElIcon } from 'element-plus'
-import type { Course, Category, LearningPath } from '@/types'
-import { get } from '@/utils/request'
-import CourseCard from '@/components/CourseCard.vue'
+import { ref, onMounted, h } from "vue";
+import { ElIcon } from "element-plus";
+import type { Course, Category, LearningPath } from "@/types";
+import { getCourseList } from "@/api/course";
+import { get } from "@/utils/request";
+import CourseCard from "@/components/CourseCard.vue";
 
-const loading = ref(false)
-const courses = ref<Course[]>([])
-const categories = ref<Category[]>([])
-const learningPaths = ref<LearningPath[]>([])
+const loading = ref(false);
+const courses = ref<Course[]>([]);
+const categories = ref<Category[]>([]);
+const learningPaths = ref<LearningPath[]>([]);
 
-const defaultCover = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover%20modern%20gradient&image_size=landscape_16_9'
-const defaultPathCover = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=learning%20path%20journey%20abstract%20illustration&image_size=landscape_16_9'
+const defaultCover =
+  "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover%20modern%20gradient&image_size=landscape_16_9";
+const defaultPathCover =
+  "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=learning%20path%20journey%20abstract%20illustration&image_size=landscape_16_9";
 
-const hotCourses = ref<Course[]>([])
-const newCourses = ref<Course[]>([])
-const featuredCourses = ref<any[]>([])
+const hotCourses = ref<Course[]>([]);
+const newCourses = ref<Course[]>([]);
+const featuredCourses = ref<any[]>([]);
 
 const bgColors = [
-  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-]
+  "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+  "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+  "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+];
 
 function getCategoryIcon(category: Category) {
-  const icons = ['💻', '📊', '🎨', '🎵', '📚', '💰']
-  return icons[Math.floor(Math.random() * icons.length)]
+  const icons = ["💻", "📊", "🎨", "🎵", "📚", "💰"];
+  return icons[Math.floor(Math.random() * icons.length)];
 }
 
 async function fetchData() {
-  loading.value = true
+  loading.value = true;
   try {
     const [coursesData, categoriesData, pathsData] = await Promise.all([
-      get<Course[]>('/courses?limit=20'),
-      get<Category[]>('/categories'),
-      get<LearningPath[]>('/learning-paths?featured=true'),
-    ])
-    courses.value = coursesData
-    categories.value = categoriesData
-    learningPaths.value = pathsData.slice(0, 4)
+      getCourseList({ limit: 20 }),
+      get<Category[]>("/categories"),
+      get<LearningPath[]>("/learning-paths?featured=true"),
+    ]);
+    courses.value = coursesData.courses || coursesData;
+    categories.value = categoriesData;
+    learningPaths.value = pathsData.slice(0, 4);
 
     hotCourses.value = [...courses.value]
       .sort((a, b) => b.studentCount - a.studentCount)
-      .slice(0, 8)
+      .slice(0, 8);
 
     newCourses.value = [...courses.value]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 8)
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
+      .slice(0, 8);
 
     featuredCourses.value = courses.value.slice(0, 3).map((course, index) => ({
       ...course,
       bg: bgColors[index],
       courseId: course.id,
-    }))
+    }));
   } catch (error) {
-    console.error('Failed to fetch data:', error)
-    mockData()
+    console.error("Failed to fetch data:", error);
+    mockData();
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function mockData() {
   hotCourses.value = [
-    { id: '1', title: 'Vue3 + TypeScript 实战开发', description: '从零开始学习Vue3组合式API', price: 0, studentCount: 1234, rating: 4.8, difficulty: 'INTERMEDIATE' as any, status: 'PUBLISHED' as any, categoryId: '1', instructorId: '1', coverUrl: defaultCover, _count: { chapters: 12 }, instructor: { username: '张教授' } },
-    { id: '2', title: 'React Hooks 深入解析', description: '掌握React最新特性', price: 199, studentCount: 892, rating: 4.9, difficulty: 'ADVANCED' as any, status: 'PUBLISHED' as any, categoryId: '1', instructorId: '2', coverUrl: defaultCover, _count: { chapters: 10 }, instructor: { username: '李老师' } },
-    { id: '3', title: 'Python 数据分析入门', description: '从零基础到精通数据分析', price: 99, studentCount: 2341, rating: 4.7, difficulty: 'BEGINNER' as any, status: 'PUBLISHED' as any, categoryId: '2', instructorId: '1', coverUrl: defaultCover, _count: { chapters: 15 }, instructor: { username: '张教授' } },
-    { id: '4', title: 'UI/UX 设计基础', description: '用户体验设计核心概念', price: 0, studentCount: 1567, rating: 4.6, difficulty: 'BEGINNER' as any, status: 'PUBLISHED' as any, categoryId: '3', instructorId: '2', coverUrl: defaultCover, _count: { chapters: 8 }, instructor: { username: '李老师' } },
-  ]
-  newCourses.value = hotCourses.value.slice().reverse()
+    {
+      id: "1",
+      title: "Vue3 + TypeScript 实战开发",
+      description: "从零开始学习Vue3组合式API",
+      price: 0,
+      studentCount: 1234,
+      rating: 4.8,
+      difficulty: "INTERMEDIATE" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "1",
+      instructorId: "1",
+      coverUrl: defaultCover,
+      _count: { chapters: 12 },
+      instructor: { username: "张教授" },
+    },
+    {
+      id: "2",
+      title: "React Hooks 深入解析",
+      description: "掌握React最新特性",
+      price: 199,
+      studentCount: 892,
+      rating: 4.9,
+      difficulty: "ADVANCED" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "1",
+      instructorId: "2",
+      coverUrl: defaultCover,
+      _count: { chapters: 10 },
+      instructor: { username: "李老师" },
+    },
+    {
+      id: "3",
+      title: "Python 数据分析入门",
+      description: "从零基础到精通数据分析",
+      price: 99,
+      studentCount: 2341,
+      rating: 4.7,
+      difficulty: "BEGINNER" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "2",
+      instructorId: "1",
+      coverUrl: defaultCover,
+      _count: { chapters: 15 },
+      instructor: { username: "张教授" },
+    },
+    {
+      id: "4",
+      title: "UI/UX 设计基础",
+      description: "用户体验设计核心概念",
+      price: 0,
+      studentCount: 1567,
+      rating: 4.6,
+      difficulty: "BEGINNER" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "3",
+      instructorId: "2",
+      coverUrl: defaultCover,
+      _count: { chapters: 8 },
+      instructor: { username: "李老师" },
+    },
+  ];
+  newCourses.value = hotCourses.value.slice().reverse();
   categories.value = [
-    { id: '1', name: '编程开发', description: '', sortOrder: 1, createdAt: '', updatedAt: '', _count: { courses: 12 } },
-    { id: '2', name: '数据分析', description: '', sortOrder: 2, createdAt: '', updatedAt: '', _count: { courses: 8 } },
-    { id: '3', name: '设计创意', description: '', sortOrder: 3, createdAt: '', updatedAt: '', _count: { courses: 6 } },
-  ]
+    {
+      id: "1",
+      name: "编程开发",
+      description: "",
+      sortOrder: 1,
+      createdAt: "",
+      updatedAt: "",
+      _count: { courses: 12 },
+    },
+    {
+      id: "2",
+      name: "数据分析",
+      description: "",
+      sortOrder: 2,
+      createdAt: "",
+      updatedAt: "",
+      _count: { courses: 8 },
+    },
+    {
+      id: "3",
+      name: "设计创意",
+      description: "",
+      sortOrder: 3,
+      createdAt: "",
+      updatedAt: "",
+      _count: { courses: 6 },
+    },
+  ];
 }
 
 onMounted(() => {
-  fetchData()
-})
+  fetchData();
+});
 </script>
 
 <style lang="scss" scoped>
