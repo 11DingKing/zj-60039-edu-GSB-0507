@@ -3,19 +3,18 @@
     <el-card>
       <template #header>
         <div class="card-header">
-          <span>{{ isEdit ? '编辑课程' : '创建课程' }}</span>
+          <span>{{ isEdit ? "编辑课程" : "创建课程" }}</span>
           <el-button @click="goBack">返回</el-button>
         </div>
       </template>
 
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="120px"
-      >
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="课程标题" prop="title">
-          <el-input v-model="form.title" placeholder="请输入课程标题" maxlength="100" />
+          <el-input
+            v-model="form.title"
+            placeholder="请输入课程标题"
+            maxlength="100"
+          />
         </el-form-item>
 
         <el-form-item label="课程描述" prop="description">
@@ -47,7 +46,11 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="课程分类" prop="categoryId">
-              <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%">
+              <el-select
+                v-model="form.categoryId"
+                placeholder="请选择分类"
+                style="width: 100%"
+              >
                 <el-option
                   v-for="cat in categories"
                   :key="cat.id"
@@ -59,7 +62,11 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="难度级别" prop="difficulty">
-              <el-select v-model="form.difficulty" placeholder="请选择难度" style="width: 100%">
+              <el-select
+                v-model="form.difficulty"
+                placeholder="请选择难度"
+                style="width: 100%"
+              >
                 <el-option label="初级" value="BEGINNER" />
                 <el-option label="中级" value="INTERMEDIATE" />
                 <el-option label="高级" value="ADVANCED" />
@@ -81,7 +88,9 @@
         </el-row>
 
         <el-form-item>
-          <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
+          <el-button type="primary" :loading="saving" @click="handleSave"
+            >保存</el-button
+          >
           <el-button @click="goBack">取消</el-button>
         </el-form-item>
       </el-form>
@@ -90,73 +99,70 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { get, post, put } from '@/utils/request'
-import type { Course, Category } from '@/types'
+import { ref, reactive, onMounted, computed } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { ElMessage, type FormInstance, type FormRules } from "element-plus";
+import { get } from "@/utils/request";
+import { getCourseDetail, createCourse, updateCourse } from "@/api/course";
+import type { Course, Category } from "@/types";
 
-const router = useRouter()
-const route = useRoute()
+const router = useRouter();
+const route = useRoute();
 
-const formRef = ref<FormInstance>()
-const saving = ref(false)
-const categories = ref<Category[]>([])
+const formRef = ref<FormInstance>();
+const saving = ref(false);
+const categories = ref<Category[]>([]);
 
-const isEdit = computed(() => !!route.params.id)
-const courseId = computed(() => route.params.id as string)
+const isEdit = computed(() => !!route.params.id);
+const courseId = computed(() => route.params.id as string);
 
 const form = reactive({
-  title: '',
-  description: '',
-  coverUrl: '',
-  categoryId: '',
-  difficulty: 'BEGINNER',
+  title: "",
+  description: "",
+  coverUrl: "",
+  categoryId: "",
+  difficulty: "BEGINNER",
   price: 0,
-})
+});
 
 const rules: FormRules = {
   title: [
-    { required: true, message: '请输入课程标题', trigger: 'blur' },
-    { min: 2, max: 100, message: '长度在 2 到 100 个字符', trigger: 'blur' },
+    { required: true, message: "请输入课程标题", trigger: "blur" },
+    { min: 2, max: 100, message: "长度在 2 到 100 个字符", trigger: "blur" },
   ],
   description: [
-    { required: true, message: '请输入课程描述', trigger: 'blur' },
-    { min: 10, message: '描述至少 10 个字符', trigger: 'blur' },
+    { required: true, message: "请输入课程描述", trigger: "blur" },
+    { min: 10, message: "描述至少 10 个字符", trigger: "blur" },
   ],
-  categoryId: [
-    { required: true, message: '请选择分类', trigger: 'change' },
-  ],
-  difficulty: [
-    { required: true, message: '请选择难度', trigger: 'change' },
-  ],
-}
+  categoryId: [{ required: true, message: "请选择分类", trigger: "change" }],
+  difficulty: [{ required: true, message: "请选择难度", trigger: "change" }],
+};
 
 async function fetchCategories() {
   try {
-    const data = await get<Category[]>('/categories')
-    categories.value = data
+    const data = await get<Category[]>("/categories");
+    categories.value = data;
   } catch (error) {
-    console.error('Failed to fetch categories:', error)
+    console.error("Failed to fetch categories:", error);
     categories.value = [
-      { id: 'cat1', name: '前端开发', sort: 1, createdAt: '' },
-      { id: 'cat2', name: '后端开发', sort: 2, createdAt: '' },
-      { id: 'cat3', name: '数据科学', sort: 3, createdAt: '' },
-    ]
+      { id: "cat1", name: "前端开发", sort: 1, createdAt: "" },
+      { id: "cat2", name: "后端开发", sort: 2, createdAt: "" },
+      { id: "cat3", name: "数据科学", sort: 3, createdAt: "" },
+    ];
   }
 }
 
 async function fetchCourse() {
   try {
-    const data = await get<Course>(`/courses/${courseId.value}`)
-    form.title = data.title
-    form.description = data.description
-    form.coverUrl = data.coverUrl || ''
-    form.categoryId = data.categoryId
-    form.difficulty = data.difficulty
-    form.price = data.price
+    const data = await getCourseDetail(courseId.value);
+    form.title = data.title;
+    form.description = data.description;
+    form.coverUrl = data.coverUrl || "";
+    form.categoryId = data.categoryId;
+    form.difficulty = data.difficulty;
+    form.price = data.price;
   } catch (error) {
-    console.error('Failed to fetch course:', error)
+    console.error("Failed to fetch course:", error);
   }
 }
 
@@ -167,10 +173,10 @@ async function handleSave() {
       saving.value = true
       try {
         if (isEdit.value) {
-          await put(`/courses/${courseId.value}`, form)
+          await updateCourse(courseId.value, form)
           ElMessage.success('更新成功')
         } else {
-          const data = await post<Course>('/courses', form)
+          const data = await createCourse(form)
           ElMessage.success('创建成功')
           router.push(`/instructor/courses/${data.id}/chapters`)
           return
@@ -182,18 +188,19 @@ async function handleSave() {
       }
     }
   })
+});
 }
 
 function goBack() {
-  router.push('/instructor/courses')
+  router.push("/instructor/courses");
 }
 
 onMounted(() => {
-  fetchCategories()
+  fetchCategories();
   if (isEdit.value) {
-    fetchCourse()
+    fetchCourse();
   }
-})
+});
 </script>
 
 <style lang="scss" scoped>

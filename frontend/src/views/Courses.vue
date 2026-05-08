@@ -37,7 +37,12 @@
 
         <div class="filter-row sort-row">
           <span class="filter-label">排序：</span>
-          <el-select v-model="filters.sortBy" placeholder="选择排序" size="default" style="width: 140px">
+          <el-select
+            v-model="filters.sortBy"
+            placeholder="选择排序"
+            size="default"
+            style="width: 140px"
+          >
             <el-option label="综合排序" value="" />
             <el-option label="最新上架" value="new" />
             <el-option label="最热门" value="popular" />
@@ -48,12 +53,21 @@
       </div>
 
       <div class="results-info">
-        <span>共找到 <em>{{ total }}</em> 门课程</span>
+        <span
+          >共找到 <em>{{ total }}</em> 门课程</span
+        >
       </div>
 
       <div class="course-grid" v-loading="loading">
-        <CourseCard v-for="course in courses" :key="course.id" :course="course" />
-        <el-empty v-if="courses.length === 0 && !loading" description="暂无课程" />
+        <CourseCard
+          v-for="course in courses"
+          :key="course.id"
+          :course="course"
+        />
+        <el-empty
+          v-if="courses.length === 0 && !loading"
+          description="暂无课程"
+        />
       </div>
 
       <div class="pagination-wrapper">
@@ -72,103 +86,189 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import type { Course, Category } from '@/types'
-import { get } from '@/utils/request'
-import CourseCard from '@/components/CourseCard.vue'
+import { ref, reactive, watch, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import type { Course, Category } from "@/types";
+import { get } from "@/utils/request";
+import { getCourseList } from "@/api/course";
+import CourseCard from "@/components/CourseCard.vue";
 
-const route = useRoute()
+const route = useRoute();
 
-const loading = ref(false)
-const courses = ref<Course[]>([])
-const categories = ref<Category[]>([])
-const total = ref(0)
-const page = ref(1)
-const limit = ref(12)
+const loading = ref(false);
+const courses = ref<Course[]>([]);
+const categories = ref<Category[]>([]);
+const total = ref(0);
+const page = ref(1);
+const limit = ref(12);
 
 const filters = reactive({
-  categoryId: '',
-  difficulty: '',
-  priceType: '',
-  keyword: '',
-  sortBy: '',
-})
+  categoryId: "",
+  difficulty: "",
+  priceType: "",
+  keyword: "",
+  sortBy: "",
+});
 
 function getParams() {
   const params: Record<string, any> = {
     page: page.value,
     limit: limit.value,
-  }
-  if (filters.categoryId) params.categoryId = filters.categoryId
-  if (filters.difficulty) params.difficulty = filters.difficulty
-  if (filters.priceType) params.priceType = filters.priceType
-  if (filters.keyword) params.keyword = filters.keyword
-  if (filters.sortBy) params.sortBy = filters.sortBy
-  return params
+  };
+  if (filters.categoryId) params.categoryId = filters.categoryId;
+  if (filters.difficulty) params.difficulty = filters.difficulty;
+  if (filters.priceType) params.priceType = filters.priceType;
+  if (filters.keyword) params.keyword = filters.keyword;
+  if (filters.sortBy) params.sortBy = filters.sortBy;
+  return params;
 }
 
 async function fetchCategories() {
   try {
-    categories.value = await get<Category[]>('/categories')
+    categories.value = await get<Category[]>("/categories");
   } catch (error) {
-    console.error('Failed to fetch categories:', error)
+    console.error("Failed to fetch categories:", error);
   }
 }
 
 async function fetchCourses() {
-  loading.value = true
+  loading.value = true;
   try {
-    const result = await get<any>('/courses', { params: getParams() })
-    courses.value = result.courses || result || []
-    total.value = result.total || courses.value.length
+    const result = await getCourseList(getParams());
+    courses.value = result.courses || [];
+    total.value = result.total || courses.value.length;
   } catch (error) {
-    console.error('Failed to fetch courses:', error)
-    mockData()
+    console.error("Failed to fetch courses:", error);
+    mockData();
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function mockData() {
-  const defaultCover = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover%20modern%20gradient&image_size=landscape_16_9'
+  const defaultCover =
+    "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover%20modern%20gradient&image_size=landscape_16_9";
   courses.value = [
-    { id: '1', title: 'Vue3 + TypeScript 实战开发', description: '从零开始学习Vue3组合式API，构建企业级应用', price: 0, studentCount: 1234, rating: 4.8, difficulty: 'INTERMEDIATE' as any, status: 'PUBLISHED' as any, categoryId: '1', instructorId: '1', coverUrl: defaultCover, _count: { chapters: 12 }, instructor: { username: '张教授' } },
-    { id: '2', title: 'React Hooks 深入解析', description: '掌握React最新特性，深入理解函数式组件', price: 199, studentCount: 892, rating: 4.9, difficulty: 'ADVANCED' as any, status: 'PUBLISHED' as any, categoryId: '1', instructorId: '2', coverUrl: defaultCover, _count: { chapters: 10 }, instructor: { username: '李老师' } },
-    { id: '3', title: 'Python 数据分析入门', description: '从零基础到精通数据分析，掌握Pandas和NumPy', price: 99, studentCount: 2341, rating: 4.7, difficulty: 'BEGINNER' as any, status: 'PUBLISHED' as any, categoryId: '2', instructorId: '1', coverUrl: defaultCover, _count: { chapters: 15 }, instructor: { username: '张教授' } },
-    { id: '4', title: 'UI/UX 设计基础', description: '用户体验设计核心概念，打造优秀产品体验', price: 0, studentCount: 1567, rating: 4.6, difficulty: 'BEGINNER' as any, status: 'PUBLISHED' as any, categoryId: '3', instructorId: '2', coverUrl: defaultCover, _count: { chapters: 8 }, instructor: { username: '李老师' } },
-    { id: '5', title: 'Node.js 后端开发', description: '使用Express构建高性能Web服务', price: 159, studentCount: 678, rating: 4.5, difficulty: 'INTERMEDIATE' as any, status: 'PUBLISHED' as any, categoryId: '1', instructorId: '1', coverUrl: defaultCover, _count: { chapters: 14 }, instructor: { username: '张教授' } },
-    { id: '6', title: '机器学习入门', description: '用Python实现经典机器学习算法', price: 299, studentCount: 456, rating: 4.9, difficulty: 'ADVANCED' as any, status: 'PUBLISHED' as any, categoryId: '2', instructorId: '2', coverUrl: defaultCover, _count: { chapters: 18 }, instructor: { username: '李老师' } },
-  ]
-  total.value = courses.value.length
+    {
+      id: "1",
+      title: "Vue3 + TypeScript 实战开发",
+      description: "从零开始学习Vue3组合式API，构建企业级应用",
+      price: 0,
+      studentCount: 1234,
+      rating: 4.8,
+      difficulty: "INTERMEDIATE" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "1",
+      instructorId: "1",
+      coverUrl: defaultCover,
+      _count: { chapters: 12 },
+      instructor: { username: "张教授" },
+    },
+    {
+      id: "2",
+      title: "React Hooks 深入解析",
+      description: "掌握React最新特性，深入理解函数式组件",
+      price: 199,
+      studentCount: 892,
+      rating: 4.9,
+      difficulty: "ADVANCED" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "1",
+      instructorId: "2",
+      coverUrl: defaultCover,
+      _count: { chapters: 10 },
+      instructor: { username: "李老师" },
+    },
+    {
+      id: "3",
+      title: "Python 数据分析入门",
+      description: "从零基础到精通数据分析，掌握Pandas和NumPy",
+      price: 99,
+      studentCount: 2341,
+      rating: 4.7,
+      difficulty: "BEGINNER" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "2",
+      instructorId: "1",
+      coverUrl: defaultCover,
+      _count: { chapters: 15 },
+      instructor: { username: "张教授" },
+    },
+    {
+      id: "4",
+      title: "UI/UX 设计基础",
+      description: "用户体验设计核心概念，打造优秀产品体验",
+      price: 0,
+      studentCount: 1567,
+      rating: 4.6,
+      difficulty: "BEGINNER" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "3",
+      instructorId: "2",
+      coverUrl: defaultCover,
+      _count: { chapters: 8 },
+      instructor: { username: "李老师" },
+    },
+    {
+      id: "5",
+      title: "Node.js 后端开发",
+      description: "使用Express构建高性能Web服务",
+      price: 159,
+      studentCount: 678,
+      rating: 4.5,
+      difficulty: "INTERMEDIATE" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "1",
+      instructorId: "1",
+      coverUrl: defaultCover,
+      _count: { chapters: 14 },
+      instructor: { username: "张教授" },
+    },
+    {
+      id: "6",
+      title: "机器学习入门",
+      description: "用Python实现经典机器学习算法",
+      price: 299,
+      studentCount: 456,
+      rating: 4.9,
+      difficulty: "ADVANCED" as any,
+      status: "PUBLISHED" as any,
+      categoryId: "2",
+      instructorId: "2",
+      coverUrl: defaultCover,
+      _count: { chapters: 18 },
+      instructor: { username: "李老师" },
+    },
+  ];
+  total.value = courses.value.length;
 }
 
 watch(
   () => route.query,
   () => {
     if (route.query.keyword) {
-      filters.keyword = route.query.keyword as string
+      filters.keyword = route.query.keyword as string;
     }
     if (route.query.categoryId) {
-      filters.categoryId = route.query.categoryId as string
+      filters.categoryId = route.query.categoryId as string;
     }
     if (route.query.sortBy) {
-      filters.sortBy = route.query.sortBy as string
+      filters.sortBy = route.query.sortBy as string;
     }
-    page.value = 1
-    fetchCourses()
+    page.value = 1;
+    fetchCourses();
   },
-  { immediate: true }
-)
+  { immediate: true },
+);
 
 watch(filters, () => {
-  page.value = 1
-  fetchCourses()
-})
+  page.value = 1;
+  fetchCourses();
+});
 
 onMounted(() => {
-  fetchCategories()
-})
+  fetchCategories();
+});
 </script>
 
 <style lang="scss" scoped>

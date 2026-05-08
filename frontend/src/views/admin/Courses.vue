@@ -65,30 +65,30 @@
               type="success"
               link
               size="small"
-              @click="approveCourse(row)"
+              @click="handleApprove(row)"
             >通过</el-button>
             <el-button
               v-if="row.status === 'SUBMITTED'"
               type="warning"
               link
               size="small"
-              @click="rejectCourse(row)"
+              @click="handleReject(row)"
             >拒绝</el-button>
             <el-button
               v-if="row.status === 'PUBLISHED'"
               type="warning"
               link
               size="small"
-              @click="unpublishCourse(row)"
+              @click="handleUnpublish(row)"
             >下架</el-button>
             <el-button
               v-if="row.status === 'ARCHIVED'"
               type="success"
               link
               size="small"
-              @click="republishCourse(row)"
+              @click="handleRepublish(row)"
             >重新上架</el-button>
-            <el-button type="danger" link size="small" @click="deleteCourse(row)">删除</el-button>
+            <el-button type="danger" link size="small" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -97,204 +97,211 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { get, put, del } from '@/utils/request'
-import type { Course } from '@/types'
+import { ref, onMounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import {
+  getAdminCourses,
+  approveCourse as apiApprove,
+  rejectCourse as apiReject,
+  adminUnpublishCourse as apiUnpublish,
+  republishCourse as apiRepublish,
+  adminDeleteCourse as apiDelete,
+} from "@/api/course";
+import type { Course } from "@/types";
 
-const loading = ref(false)
-const courses = ref<Course[]>([])
-const filterStatus = ref<string>('')
+const loading = ref(false);
+const courses = ref<Course[]>([]);
+const filterStatus = ref<string>("");
 
-const defaultCover = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover&image_size=landscape_16_9'
+const defaultCover =
+  "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=online%20education%20course%20cover&image_size=landscape_16_9";
 
 function getDifficultyType(difficulty: string) {
   const map: Record<string, string> = {
-    BEGINNER: 'success',
-    INTERMEDIATE: 'warning',
-    ADVANCED: 'danger',
-  }
-  return map[difficulty] || ''
+    BEGINNER: "success",
+    INTERMEDIATE: "warning",
+    ADVANCED: "danger",
+  };
+  return map[difficulty] || "";
 }
 
 function getDifficultyText(difficulty: string) {
   const map: Record<string, string> = {
-    BEGINNER: '初级',
-    INTERMEDIATE: '中级',
-    ADVANCED: '高级',
-  }
-  return map[difficulty] || difficulty
+    BEGINNER: "初级",
+    INTERMEDIATE: "中级",
+    ADVANCED: "高级",
+  };
+  return map[difficulty] || difficulty;
 }
 
 function getStatusType(status: string) {
   const map: Record<string, string> = {
-    DRAFT: 'info',
-    SUBMITTED: 'warning',
-    PUBLISHED: 'success',
-    ARCHIVED: 'danger',
-  }
-  return map[status] || ''
+    DRAFT: "info",
+    SUBMITTED: "warning",
+    PUBLISHED: "success",
+    ARCHIVED: "danger",
+  };
+  return map[status] || "";
 }
 
 function getStatusText(status: string) {
   const map: Record<string, string> = {
-    DRAFT: '草稿',
-    SUBMITTED: '待审核',
-    PUBLISHED: '已上架',
-    ARCHIVED: '已下架',
-  }
-  return map[status] || status
+    DRAFT: "草稿",
+    SUBMITTED: "待审核",
+    PUBLISHED: "已上架",
+    ARCHIVED: "已下架",
+  };
+  return map[status] || status;
 }
 
 async function fetchCourses() {
-  loading.value = true
+  loading.value = true;
   try {
-    const params = filterStatus.value ? { status: filterStatus.value } : {}
-    const data = await get<Course[]>('/admin/courses', { params })
-    courses.value = data
+    const data = await getAdminCourses(filterStatus.value);
+    courses.value = data;
   } catch (error) {
-    console.error('Failed to fetch courses:', error)
-    mockData()
+    console.error("Failed to fetch courses:", error);
+    mockData();
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function mockData() {
   courses.value = [
     {
-      id: 'c1',
-      title: 'Vue3 + TypeScript 实战开发',
-      description: '从零开始学习Vue3和TypeScript',
+      id: "c1",
+      title: "Vue3 + TypeScript 实战开发",
+      description: "从零开始学习Vue3和TypeScript",
       coverUrl: defaultCover,
-      categoryId: 'cat1',
-      difficulty: 'BEGINNER',
+      categoryId: "cat1",
+      difficulty: "BEGINNER",
       price: 99,
-      status: 'PUBLISHED',
-      instructorId: 'ins1',
-      instructor: { username: '张老师' } as any,
+      status: "PUBLISHED",
+      instructorId: "ins1",
+      instructor: { username: "张老师" } as any,
       chapters: [],
       enrollments: [{}, {}, {}],
-      createdAt: '2024-01-01',
-      updatedAt: '2024-01-15',
+      createdAt: "2024-01-01",
+      updatedAt: "2024-01-15",
     } as any,
     {
-      id: 'c2',
-      title: 'React 高级进阶',
-      description: '深入理解React原理',
+      id: "c2",
+      title: "React 高级进阶",
+      description: "深入理解React原理",
       coverUrl: defaultCover,
-      categoryId: 'cat1',
-      difficulty: 'ADVANCED',
+      categoryId: "cat1",
+      difficulty: "ADVANCED",
       price: 199,
-      status: 'SUBMITTED',
-      instructorId: 'ins2',
-      instructor: { username: '李老师' } as any,
+      status: "SUBMITTED",
+      instructorId: "ins2",
+      instructor: { username: "李老师" } as any,
       chapters: [],
       enrollments: [],
-      createdAt: '2024-02-01',
-      updatedAt: '2024-02-10',
+      createdAt: "2024-02-01",
+      updatedAt: "2024-02-10",
     } as any,
     {
-      id: 'c3',
-      title: 'Python 数据分析入门',
-      description: '学习Python数据分析',
+      id: "c3",
+      title: "Python 数据分析入门",
+      description: "学习Python数据分析",
       coverUrl: defaultCover,
-      categoryId: 'cat3',
-      difficulty: 'BEGINNER',
+      categoryId: "cat3",
+      difficulty: "BEGINNER",
       price: 0,
-      status: 'PUBLISHED',
-      instructorId: 'ins1',
-      instructor: { username: '张老师' } as any,
+      status: "PUBLISHED",
+      instructorId: "ins1",
+      instructor: { username: "张老师" } as any,
       chapters: [],
       enrollments: [{}],
-      createdAt: '2024-01-15',
-      updatedAt: '2024-01-20',
+      createdAt: "2024-01-15",
+      updatedAt: "2024-01-20",
     } as any,
-  ]
+  ];
 }
 
-async function approveCourse(course: Course) {
+async function handleApprove(course: Course) {
   try {
-    await ElMessageBox.confirm('确定要通过此课程的审核吗？', '提示', {
-      type: 'warning',
-    })
-    await put(`/admin/courses/${course.id}/approve`)
-    course.status = 'PUBLISHED'
-    ElMessage.success('审核通过，课程已上架')
+    await ElMessageBox.confirm("确定要通过此课程的审核吗？", "提示", {
+      type: "warning",
+    });
+    await apiApprove(course.id);
+    course.status = "PUBLISHED";
+    ElMessage.success("审核通过，课程已上架");
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.message || '操作失败')
+    if (error !== "cancel") {
+      ElMessage.error(error.response?.data?.message || "操作失败");
     }
   }
 }
 
-async function rejectCourse(course: Course) {
+async function handleReject(course: Course) {
   try {
-    const reason = await ElMessageBox.prompt('请输入拒绝原因', '拒绝审核', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    const reason = await ElMessageBox.prompt("请输入拒绝原因", "拒绝审核", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
       inputPattern: /\S+/,
-      inputErrorMessage: '请输入拒绝原因',
-    })
-    await put(`/admin/courses/${course.id}/reject`, { reason: reason.value })
-    course.status = 'DRAFT'
-    ElMessage.success('已拒绝')
+      inputErrorMessage: "请输入拒绝原因",
+    });
+    await apiReject(course.id, reason.value);
+    course.status = "DRAFT";
+    ElMessage.success("已拒绝");
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.message || '操作失败')
+    if (error !== "cancel") {
+      ElMessage.error(error.response?.data?.message || "操作失败");
     }
   }
 }
 
-async function unpublishCourse(course: Course) {
+async function handleUnpublish(course: Course) {
   try {
-    await ElMessageBox.confirm('确定要下架此课程吗？', '提示', {
-      type: 'warning',
-    })
-    await put(`/admin/courses/${course.id}/unpublish`)
-    course.status = 'ARCHIVED'
-    ElMessage.success('下架成功')
+    await ElMessageBox.confirm("确定要下架此课程吗？", "提示", {
+      type: "warning",
+    });
+    await apiUnpublish(course.id);
+    course.status = "ARCHIVED";
+    ElMessage.success("下架成功");
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.message || '操作失败')
+    if (error !== "cancel") {
+      ElMessage.error(error.response?.data?.message || "操作失败");
     }
   }
 }
 
-async function republishCourse(course: Course) {
+async function handleRepublish(course: Course) {
   try {
-    await ElMessageBox.confirm('确定要重新上架此课程吗？', '提示', {
-      type: 'warning',
-    })
-    await put(`/admin/courses/${course.id}/republish`)
-    course.status = 'PUBLISHED'
-    ElMessage.success('上架成功')
+    await ElMessageBox.confirm("确定要重新上架此课程吗？", "提示", {
+      type: "warning",
+    });
+    await apiRepublish(course.id);
+    course.status = "PUBLISHED";
+    ElMessage.success("上架成功");
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.message || '操作失败')
+    if (error !== "cancel") {
+      ElMessage.error(error.response?.data?.message || "操作失败");
     }
   }
 }
 
-async function deleteCourse(course: Course) {
+async function handleDelete(course: Course) {
   try {
-    await ElMessageBox.confirm('确定要删除此课程吗？此操作不可恢复！', '警告', {
-      type: 'error',
-    })
-    await del(`/admin/courses/${course.id}`)
-    const index = courses.value.findIndex(c => c.id === course.id)
-    if (index > -1) courses.value.splice(index, 1)
-    ElMessage.success('删除成功')
+    await ElMessageBox.confirm("确定要删除此课程吗？此操作不可恢复！", "警告", {
+      type: "error",
+    });
+    await apiDelete(course.id);
+    const index = courses.value.findIndex((c) => c.id === course.id);
+    if (index > -1) courses.value.splice(index, 1);
+    ElMessage.success("删除成功");
   } catch (error: any) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.response?.data?.message || '删除失败')
+    if (error !== "cancel") {
+      ElMessage.error(error.response?.data?.message || "删除失败");
     }
   }
 }
 
 onMounted(() => {
-  fetchCourses()
-})
+  fetchCourses();
+});
 </script>
 
 <style lang="scss" scoped>
